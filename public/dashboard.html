@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+</head>
+<body class="dashboard-body">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <i class="fas fa-dumbbell"></i>
+            </div>
+            <h2>FitTrack Pro</h2>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="overview">
+                <i class="fas fa-th-large"></i>
+                <span>Overview</span>
+            </a>
+            <a href="#" class="nav-item" data-section="workouts">
+                <i class="fas fa-running"></i>
+                <span>Workouts</span>
+            </a>
+            <a href="#" class="nav-item" data-section="nutrition">
+                <i class="fas fa-utensils"></i>
+                <span>Nutrition</span>
+            </a>
+            <a href="#" class="nav-item" data-section="water">
+                <i class="fas fa-tint"></i>
+                <span>Water Intake</span>
+            </a>
+            <a href="#" class="nav-item" data-section="sleep">
+                <i class="fas fa-bed"></i>
+                <span>Sleep</span>
+            </a>
+            <a href="#" class="nav-item" data-section="measurements">
+                <i class="fas fa-ruler"></i>
+                <span>Body Measurements</span>
+            </a>
+            <a href="#" class="nav-item" data-section="plans">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Plans & Programs</span>
+            </a>
+            <a href="#" class="nav-item" data-section="challenges">
+                <i class="fas fa-trophy"></i>
+                <span>Challenges</span>
+            </a>
+            <a href="#" class="nav-item" data-section="social">
+                <i class="fas fa-users"></i>
+                <span>Social</span>
+                <span class="badge-notification" id="friendRequestBadge" style="display: none;"></span>
+            </a>
+            <a href="#" class="nav-item" data-section="journal">
+                <i class="fas fa-book"></i>
+                <span>Journal</span>
+            </a>
+            <a href="#" class="nav-item" data-section="calendar">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Calendar</span>
+            </a>
+            <a href="#" class="nav-item" data-section="progress">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress</span>
+            </a>
+            <a href="#" class="nav-item" data-section="goals">
+                <i class="fas fa-bullseye"></i>
+                <span>Goals</span>
+            </a>
+            <a href="#" class="nav-item" data-section="profile">
+                <i class="fas fa-user-circle"></i>
+                <span>Profile</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <button class="btn btn-secondary" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="pageTitle">Dashboard Overview</h1>
+            </div>
+            <div class="header-right">
+                <div class="notifications-icon" onclick="toggleNotifications()">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-count" id="notificationCount" style="display: none;">0</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name" id="userName">Loading...</span>
+                        <span class="user-goal" id="userGoal"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel">
+            <div class="notifications-header">
+                <h3>Notifications</h3>
+                <button onclick="markAllAsRead()" class="btn-text">Mark all as read</button>
+            </div>
+            <div id="notificationsList" class="notifications-list">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+        
+        <!-- Dashboard Sections -->
+        <div class="dashboard-content">
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>Calories Burned</h3>
+                            <p class="stat-value" id="totalCaloriesBurned">0</p>
+                            <span class="stat-label">This Week</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-dumbbell"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>Workouts</h3>
+                            <p class="stat-value" id="totalWorkouts">0</p>
+                            <span class="stat-label">This Week</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-weight"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>Current Weight</h3>
+                            <p class="stat-value" id="currentWeight">0</p>
+                            <span class="stat-label">kg</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>Achievements</h3>
+                            <p class="stat-value" id="totalAchievements">0</p>
+                            <span class="stat-label">Unlocked</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3>Quick Actions</h3>
+                    <div class="actions-grid">
+                        <button class="action-btn" onclick="openWorkoutModal()">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Log Workout</span>
+                        </button>
+                        <button class="action-btn" onclick="openNutritionModal()">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Log Meal</span>
+                        </button>
+                        <button class="action-btn" onclick="openWaterModal()">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Add Water</span>
+                        </button>
+                        <button class="action-btn" onclick="openSleepModal()">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Log Sleep</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Weekly Activity</h3>
+                            <select id="activityPeriod" onchange="updateActivityChart()">
+                                <option value="week">Last 7 Days</option>
+                                <option value="month">Last 30 Days</option>
+                            </select>
+                        </div>
+                        <canvas id="activityChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Workout Distribution</h3>
+                        </div>
+                        <canvas id="workoutTypeChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="recent-activity">
+                    <h3>Recent Activity</h3>
+                    <div id="recentActivityList" class="activity-list">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Workouts Section (same as before) -->
+            <section id="workouts" class="content-section">
+                <div class="section-header">
+                    <h2>Workout Tracker</h2>
+                    <button class="btn btn-primary" onclick="openWorkoutModal()">
+                        <i class="fas fa-plus"></i>
+                        Add Workout
+                    </button>
+                </div>
+                
+                <div class="filter-bar">
+                    <input type="date" id="workoutStartDate" class="date-input">
+                    <span>to</span>
+                    <input type="date" id="workoutEndDate" class="date-input">
+                    <button class="btn btn-secondary" onclick="filterWorkouts()">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+                </div>
+                
+                <div id="workoutsList" class="data-table">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+            
+            <!-- Nutrition Section (same as before) -->
+            <section id="nutrition" class="content-section">
+                <div class="section-header">
+                    <h2>Nutrition Tracker</h2>
+                    <button class="btn btn-primary" onclick="openNutritionModal()">
+                        <i class="fas fa-plus"></i>
+                        Add Meal
+                    </button>
+                </div>
+                
+                <div class="nutrition-summary">
+                    <div class="macro-card">
+                        <i class="fas fa-fire"></i>
+                        <div>
+                            <h4>Calories</h4>
+                            <p id="dailyCalories">0</p>
+                        </div>
+                    </div>
+                    <div class="macro-card">
+                        <i class="fas fa-drumstick-bite"></i>
+                        <div>
+                            <h4>Protein</h4>
+                            <p id="dailyProtein">0g</p>
+                        </div>
+                    </div>
+                    <div class="macro-card">
+                        <i class="fas fa-bread-slice"></i>
+                        <div>
+                            <h4>Carbs</h4>
+                            <p id="dailyCarbs">0g</p>
+                        </div>
+                    </div>
+                    <div class="macro-card">
+                        <i class="fas fa-cheese"></i>
+                        <div>
+                            <h4>Fats</h4>
+                            <p id="dailyFats">0g</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="nutritionList" class="data-table">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+
+            <!-- Water Section (NEW) -->
+            <section id="water" class="content-section">
+                <div class="section-header">
+                    <h2>Water Intake Tracker</h2>
+                    <button class="btn btn-primary" onclick="openWaterModal()">
+                        <i class="fas fa-plus"></i>
+                        Add Water
+                    </button>
+                </div>
+
+                <div class="water-tracker">
+                    <div class="water-goal-card">
+                        <h3>Today's Goal</h3>
+                        <div class="water-visual">
+                            <div class="water-glass">
+                                <div class="water-fill" id="waterFill"></div>
+                                <div class="water-percentage" id="waterPercentage">0%</div>
+                            </div>
+                        </div>
+                        <div class="water-stats">
+                            <div class="water-stat">
+                                <span>Consumed</span>
+                                <strong id="waterConsumed">0 ml</strong>
+                            </div>
+                            <div class="water-stat">
+                                <span>Goal</span>
+                                <strong id="waterGoal">2000 ml</strong>
+                            </div>
+                            <div class="water-stat">
+                                <span>Remaining</span>
+                                <strong id="waterRemaining">2000 ml</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-add-water">
+                        <h3>Quick Add</h3>
+                        <div class="water-buttons">
+                            <button class="water-btn" onclick="addWater(250)">
+                                <i class="fas fa-glass-whiskey"></i>
+                                <span>250ml</span>
+                            </button>
+                            <button class="water-btn" onclick="addWater(500)">
+                                <i class="fas fa-wine-bottle"></i>
+                                <span>500ml</span>
+                            </button>
+                            <button class="water-btn" onclick="addWater(750)">
+                                <i class="fas fa-wine-bottle"></i>
+                                <span>750ml</span>
+                            </button>
+                            <button class="water-btn" onclick="addWater(1000)">
+                                <i class="fas fa-wine-bottle"></i>
+                                <span>1L</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="water-history">
+                    <h3>History</h3>
+                    <canvas id="waterChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Sleep Section (NEW) -->
+            <section id="sleep" class="content-section">
+                <div class="section-header">
+                    <h2>Sleep Tracker</h2>
+                    <button class="btn btn-primary" onclick="openSleepModal()">
+                        <i class="fas fa-plus"></i>
+                        Log Sleep
+                    </button>
+                </div>
+
+                <div class="sleep-stats-grid">
+                    <div class="sleep-stat-card">
+                        <i class="fas fa-moon"></i>
+                        <div>
+                            <h3>Average Sleep</h3>
+                            <p class="stat-value" id="avgSleep">0h</p>
+                            <span>Last 7 Days</span>
+                        </div>
+                    </div>
+                    <div class="sleep-stat-card">
+                        <i class="fas fa-star"></i>
+                        <div>
+                            <h3>Sleep Quality</h3>
+                            <p class="stat-value" id="sleepQuality">N/A</p>
+                            <span>Average</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Sleep Trend</h3>
+                    <canvas id="sleepChart"></canvas>
+                </div>
+
+                <div id="sleepList" class="data-table">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+
+            <!-- Measurements Section (NEW) -->
+            <section id="measurements" class="content-section">
+                <div class="section-header">
+                    <h2>Body Measurements</h2>
+                    <button class="btn btn-primary" onclick="openMeasurementModal()">
+                        <i class="fas fa-plus"></i>
+                        Add Measurement
+                    </button>
+                </div>
+
+                <div class="measurements-grid">
+                    <div class="measurement-card">
+                        <i class="fas fa-weight"></i>
+                        <div>
+                            <h4>Weight</h4>
+                            <p id="latestWeight">--</p>
+                        </div>
+                    </div>
+                    <div class="measurement-card">
+                        <i class="fas fa-percentage"></i>
+                        <div>
+                            <h4>Body Fat</h4>
+                            <p id="latestBodyFat">--</p>
+                        </div>
+                    </div>
+                    <div class="measurement-card">
+                        <i class="fas fa-dumbbell"></i>
+                        <div>
+                            <h4>Muscle Mass</h4>
+                            <p id="latestMuscleMass">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Measurement Progress</h3>
+                    <canvas id="measurementChart"></canvas>
+                </div>
+
+                <div id="measurementsList" class="data-table">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+
+            <!-- Plans Section (NEW) -->
+            <section id="plans" class="content-section">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchPlanTab('workout')">Workout Plans</button>
+                    <button class="tab-btn" onclick="switchPlanTab('meal')">Meal Plans</button>
+                </div>
+
+                <div id="workoutPlans" class="tab-content active">
+                    <div class="section-header">
+                        <h2>Workout Plans</h2>
+                        <button class="btn btn-primary" onclick="openWorkoutPlanModal()">
+                            <i class="fas fa-plus"></i>
+                            Create Plan
+                        </button>
+                    </div>
+                    <div id="workoutPlansList" class="plans-grid">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div id="mealPlans" class="tab-content">
+                    <div class="section-header">
+                        <h2>Meal Plans</h2>
+                        <button class="btn btn-primary" onclick="openMealPlanModal()">
+                            <i class="fas fa-plus"></i>
+                            Create Plan
+                        </button>
+                    </div>
+                    <div id="mealPlansList" class="plans-grid">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Challenges Section (NEW) -->
+            <section id="challenges" class="content-section">
+                <div class="section-header">
+                    <h2>Fitness Challenges</h2>
+                    <button class="btn btn-primary" onclick="openChallengeModal()">
+                        <i class="fas fa-plus"></i>
+                        Create Challenge
+                    </button>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchChallengeTab('active')">Active</button>
+                    <button class="tab-btn" onclick="switchChallengeTab('completed')">Completed</button>
+                    <button class="tab-btn" onclick="switchChallengeTab('available')">Available</button>
+                </div>
+
+                <div id="challengesList" class="challenges-grid">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+
+            <!-- Social Section (NEW) -->
+            <section id="social" class="content-section">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchSocialTab('friends')">Friends</button>
+                    <button class="tab-btn" onclick="switchSocialTab('leaderboard')">Leaderboard</button>
+                    <button class="tab-btn" onclick="switchSocialTab('requests')">
+                        Requests
+                        <span class="badge-count" id="requestsCount" style="display: none;">0</span>
+                    </button>
+                </div>
+
+                <div id="friendsTab" class="tab-content active">
+                    <div class="section-header">
+                        <h2>My Friends</h2>
+                        <button class="btn btn-primary" onclick="openAddFriendModal()">
+                            <i class="fas fa-user-plus"></i>
+                            Add Friend
+                        </button>
+                    </div>
+                    <div id="friendsList" class="friends-grid">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div id="leaderboardTab" class="tab-content">
+                    <div class="section-header">
+                        <h2>Leaderboard</h2>
+                        <p>Weekly rankings based on calories burned</p>
+                    </div>
+                    <div id="leaderboardList" class="leaderboard-list">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div id="requestsTab" class="tab-content">
+                    <div class="section-header">
+                        <h2>Friend Requests</h2>
+                    </div>
+                    <div id="requestsList" class="requests-list">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Journal Section (NEW) -->
+            <section id="journal" class="content-section">
+                <div class="section-header">
+                    <h2>Fitness Journal</h2>
+                    <button class="btn btn-primary" onclick="openNoteModal()">
+                        <i class="fas fa-plus"></i>
+                        New Entry
+                    </button>
+                </div>
+
+                <div id="journalEntries" class="journal-grid">
+                    <!-- Dynamically populated -->
+                </div>
+            </section>
+
+            <!-- Calendar Section (NEW) -->
+            <section id="calendar" class="content-section">
+                <div class="section-header">
+                    <h2>Activity Calendar</h2>
+                </div>
+
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button onclick="previousMonth()"><i class="fas fa-chevron-left"></i></button>
+                        <h3 id="calendarMonth">January 2024</h3>
+                        <button onclick="nextMonth()"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div id="calendarGrid" class="calendar-grid">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+                <div class="calendar-legend">
+                    <div class="legend-item">
+                        <span class="legend-color workout"></span>
+                        <span>Workout</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color meal"></span>
+                        <span>Meal Logged</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color water"></span>
+                        <span>Water Goal Met</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color sleep"></span>
+                        <span>Sleep Logged</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress Section (same as before with enhancements) -->
+            <section id="progress" class="content-section">
+                <div class="section-header">
+                    <h2>Progress Tracking</h2>
+                </div>
+                
+                <div class="progress-charts">
+                    <div class="chart-card">
+                        <h3>Weight Progress</h3>
+                        <canvas id="weightProgressChart"></canvas>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3>Calories Trend</h3>
+                        <canvas id="caloriesTrendChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="milestones">
+                    <h3>Achievements</h3>
+                    <div id="achievementsList" class="achievements-grid">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Goals Section (same as before) -->
+            <section id="goals" class="content-section">
+                <div class="section-header">
+                    <h2>Fitness Goals</h2>
+                </div>
+                
+                <div class="goals-grid">
+                    <div class="goal-card">
+                        <h3>Weight Goal</h3>
+                        <div class="goal-progress">
+                            <div class="progress-info">
+                                <span>Current: <strong id="goalCurrentWeight">0 kg</strong></span>
+                                <span>Target: <strong id="goalTargetWeight">0 kg</strong></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="weightProgressBar"></div>
+                            </div>
+                            <p class="progress-text" id="weightProgressText">0% to goal</p>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-card">
+                        <h3>Weekly Workout Goal</h3>
+                        <div class="goal-progress">
+                            <div class="progress-info">
+                                <span>Completed: <strong id="weeklyWorkoutsCompleted">0</strong></span>
+                                <span>Target: <strong>5 workouts</strong></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="workoutProgressBar"></div>
+                            </div>
+                            <p class="progress-text" id="workoutProgressText">0% completed</p>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-card">
+                        <h3>Daily Calorie Goal</h3>
+                        <div class="goal-progress">
+                            <div class="progress-info">
+                                <span>Consumed: <strong id="caloriesConsumed">0</strong></span>
+                                <span>Target: <strong id="calorieTarget">2000</strong></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="calorieProgressBar"></div>
+                            </div>
+                            <p class="progress-text" id="calorieProgressText">0% of goal</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recommendations">
+                    <h3>Personalized Recommendations</h3>
+                    <div id="recommendationsList" class="recommendations-list">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Profile Section (same as before) -->
+            <section id="profile" class="content-section">
+                <div class="section-header">
+                    <h2>Profile Settings</h2>
+                </div>
+                
+                <div class="profile-container">
+                    <form id="profileForm" class="profile-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Name</label>
+                                <input type="text" id="profileName" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="profileEmail" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Age</label>
+                                <input type="number" id="profileAge" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Gender</label>
+                                <input type="text" id="profileGender" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Height (cm)</label>
+                                <input type="number" id="profileHeight" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Current Weight (kg)</label>
+                                <input type="number" id="profileCurrentWeight" step="0.1">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Target Weight (kg)</label>
+                                <input type="number" id="profileTargetWeight" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>Fitness Goal</label>
+                                <select id="profileGoal">
+                                    <option value="lose">Lose Weight</option>
+                                    <option value="maintain">Maintain Weight</option>
+                                    <option value="gain">Gain Weight</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Activity Level</label>
+                                <select id="profileActivityLevel">
+                                    <option value="sedentary">Sedentary</option>
+                                    <option value="light">Light</option>
+                                    <option value="moderate">Moderate</option>
+                                    <option value="active">Active</option>
+                                    <option value="very_active">Very Active</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Update Profile
+                        </button>
+                    </form>
+                    
+                    <div class="profile-stats">
+                        <h3>Your Statistics</h3>
+                        <div class="stats-list">
+                            <div class="stat-item">
+                                <span>BMI</span>
+                                <strong id="bmiValue">0</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Daily Calorie Requirement</span>
+                                <strong id="dailyCalorieReq">0</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Member Since</span>
+                                <strong id="memberSince">-</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Total Workouts</span>
+                                <strong id="totalWorkoutsCount">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <!-- Modals -->
+    
+    <!-- Workout Modal (same as before) -->
+    <div id="workoutModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Workout</h2>
+                <button class="close-modal" onclick="closeWorkoutModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="workoutForm" class="modal-form">
+                <div class="form-group">
+                    <label>Workout Type</label>
+                    <select id="workoutType" required>
+                        <option value="">Select Type</option>
+                        <option value="cardio">Cardio</option>
+                        <option value="strength">Strength Training</option>
+                        <option value="flexibility">Flexibility</option>
+                        <option value="sports">Sports</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Exercise Name</label>
+                    <input type="text" id="workoutExercise" required placeholder="e.g., Running, Bench Press">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Duration (minutes)</label>
+                        <input type="number" id="workoutDuration" required min="1" placeholder="30">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Calories Burned</label>
+                        <input type="number" id="workoutCalories" required min="1" placeholder="200">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Intensity</label>
+                        <select id="workoutIntensity" required>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="workoutDate" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="workoutNotes" rows="3" placeholder="Add any notes about your workout..."></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeWorkoutModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Workout</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Nutrition Modal (same as before) -->
+    <div id="nutritionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Meal</h2>
+                <button class="close-modal" onclick="closeNutritionModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="nutritionForm" class="modal-form">
+                <div class="form-group">
+                    <label>Meal Type</label>
+                    <select id="mealType" required>
+                        <option value="">Select Type</option>
+                        <option value="breakfast">Breakfast</option>
+                        <option value="lunch">Lunch</option>
+                        <option value="dinner">Dinner</option>
+                        <option value="snack">Snack</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Food Item</label>
+                    <input type="text" id="foodItem" required placeholder="e.g., Grilled Chicken Salad">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Calories</label>
+                        <input type="number" id="mealCalories" required min="1" placeholder="350">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Protein (g)</label>
+                        <input type="number" id="mealProtein" min="0" placeholder="25">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Carbs (g)</label>
+                        <input type="number" id="mealCarbs" min="0" placeholder="40">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Fats (g)</label>
+                        <input type="number" id="mealFats" min="0" placeholder="15">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Water (ml)</label>
+                        <input type="number" id="mealWater" min="0" placeholder="250">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="mealDate" required>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeNutritionModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Meal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Water Modal (NEW) -->
+    <div id="waterModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Add Water</h2>
+                <button class="close-modal" onclick="closeWaterModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="waterForm" class="modal-form">
+                <div class="form-group">
+                    <label>Amount (ml)</label>
+                    <input type="number" id="waterAmount" required min="1" placeholder="250" step="50">
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeWaterModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Water</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sleep Modal (NEW) -->
+    <div id="sleepModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Log Sleep</h2>
+                <button class="close-modal" onclick="closeSleepModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="sleepForm" class="modal-form">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="sleepDate" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Bed Time</label>
+                        <input type="datetime-local" id="bedTime" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Wake Time</label>
+                        <input type="datetime-local" id="wakeTime" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Sleep Quality</label>
+                    <select id="sleepQualitySelect" required>
+                        <option value="poor">Poor</option>
+                        <option value="fair">Fair</option>
+                        <option value="good" selected>Good</option>
+                        <option value="excellent">Excellent</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="sleepNotes" rows="2" placeholder="Any notes about your sleep..."></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeSleepModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Sleep</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Measurement Modal (NEW) -->
+    <div id="measurementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Measurement</h2>
+                <button class="close-modal" onclick="closeMeasurementModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="measurementForm" class="modal-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Weight (kg)</label>
+                        <input type="number" id="measureWeight" step="0.1" placeholder="70.5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Body Fat (%)</label>
+                        <input type="number" id="measureBodyFat" step="0.1" placeholder="15.5">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Muscle Mass (kg)</label>
+                        <input type="number" id="measureMuscleMass" step="0.1" placeholder="35.0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Chest (cm)</label>
+                        <input type="number" id="measureChest" step="0.1" placeholder="95.0">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Waist (cm)</label>
+                        <input type="number" id="measureWaist" step="0.1" placeholder="80.0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Hips (cm)</label>
+                        <input type="number" id="measureHips" step="0.1" placeholder="95.0">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Thighs (cm)</label>
+                        <input type="number" id="measureThighs" step="0.1" placeholder="55.0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Arms (cm)</label>
+                        <input type="number" id="measureArms" step="0.1" placeholder="35.0">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes (Optional)</label>
+                    <textarea id="measureNotes" rows="2"></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeMeasurementModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Measurement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Friend Modal (NEW) -->
+    <div id="addFriendModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Add Friend</h2>
+                <button class="close-modal" onclick="closeAddFriendModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addFriendForm" class="modal-form">
+                <div class="form-group">
+                    <label>Friend's Email</label>
+                    <input type="email" id="friendEmail" required placeholder="friend@example.com">
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddFriendModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Note/Journal Modal (NEW) -->
+    <div id="noteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Journal Entry</h2>
+                <button class="close-modal" onclick="closeNoteModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="noteForm" class="modal-form">
+                <div class="form-group">
+                    <label>Title (Optional)</label>
+                    <input type="text" id="noteTitle" placeholder="Entry title">
+                </div>
+                
+                <div class="form-group">
+                    <label>How do you feel today?</label>
+                    <div class="mood-selector">
+                        <button type="button" class="mood-btn" data-mood="excellent">😄</button>
+                        <button type="button" class="mood-btn" data-mood="good">😊</button>
+                        <button type="button" class="mood-btn" data-mood="okay">😐</button>
+                        <button type="button" class="mood-btn" data-mood="bad">😟</button>
+                        <button type="button" class="mood-btn" data-mood="terrible">😢</button>
+                    </div>
+                    <input type="hidden" id="noteMood">
+                </div>
+                
+                <div class="form-group">
+                    <label>Energy Level (1-10)</label>
+                    <input type="range" id="noteEnergy" min="1" max="10" value="5">
+                    <span id="energyValue">5</span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Your Thoughts</label>
+                    <textarea id="noteContent" required rows="5" placeholder="What's on your mind?"></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeNoteModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/social.js"></script>
+    <script src="js/plans.js"></script>
+    <script src="js/measurements.js"></script>
+    <script src="js/calendar.js"></script>
+</body>
+</html>
